@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLearn - Online Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .video-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .course-card:hover {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans">
+    <!-- @COMPONENT: Navigation [user authentication state, responsive menu] -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-slate-900">EduLearn</span>
+                    </div>
+                    
+                    <div class="hidden md:flex items-center space-x-6">
+                        <a href="#" class="text-slate-700 hover:text-primary font-medium">Dashboard</a>
+                        <a href="#" class="text-slate-700 hover:text-primary font-medium">Browse Courses</a>
+                        <a href="#" class="text-slate-700 hover:text-primary font-medium">My Learning</a>
+                        <a href="#" class="text-slate-700 hover:text-primary font-medium">Certificates</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:block relative">
+                        <input type="search" placeholder="Search courses..." 
+                               class="w-64 pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                        <i class="fas fa-search absolute left-3 top-3 text-slate-400"></i>
+                    </div>
+                    
+                    <button class="relative p-2 text-slate-600 hover:text-primary">
+                        <i class="fas fa-bell"></i>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <!-- Profile image is not guaranteed to be square, using object-fit: cover -->
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b1e7?ixlib=rb-4.0.3&w=40&h=40&fit=crop&crop=face" 
+                             alt="User Profile" 
+                             class="w-8 h-8 rounded-full object-cover">
+                        <span data-bind="user.name" class="hidden sm:inline text-slate-700 font-medium">Sarah Chen</span>
+                        <i class="fas fa-chevron-down text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: Dashboard Header [user stats, quick actions] -->
+        <div class="mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Welcome back, <span data-bind="user.firstName">Sarah</span>!</h1>
+                    <p class="text-slate-600">Continue your learning journey</p>
+                </div>
+                <div class="mt-4 lg:mt-0">
+                    <button class="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Browse New Courses
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-600 text-sm font-medium">Courses Enrolled</p>
+                            <p class="text-2xl font-bold text-slate-900" data-bind="user.enrolledCount">12</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-book text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-600 text-sm font-medium">Completed</p>
+                            <p class="text-2xl font-bold text-slate-900" data-bind="user.completedCount">8</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-600 text-sm font-medium">Certificates</p>
+                            <p class="text-2xl font-bold text-slate-900" data-bind="user.certificateCount">6</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-certificate text-accent"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-600 text-sm font-medium">Learning Streak</p>
+                            <p class="text-2xl font-bold text-slate-900" data-bind="user.streak">15 days</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-fire text-orange-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Dashboard Header -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- @COMPONENT: Main Content Area [course player, quiz interface] -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Continue Learning Section -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-900">Continue Learning</h2>
+                    </div>
+                    
+                    <!-- @MAP: currentCourses.map(course => ( -->
+                    <div class="p-6 border-b border-slate-100 last:border-b-0">
+                        <div class="flex items-start space-x-4">
+                            <!-- Course thumbnail with play button overlay -->
+                            <div class="relative">
+                                <!-- Modern web development course thumbnail -->
+                                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&w=120&h=80&fit=crop" 
+                                     alt="React Development course thumbnail" 
+                                     class="w-20 h-14 rounded-lg object-cover">
+                                <div class="absolute inset-0 bg-black bg-opacity-40 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-play text-white text-sm"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-semibold text-slate-900 truncate" data-bind="course.title">React Development Masterclass</h3>
+                                <p class="text-sm text-slate-600 mb-2" data-bind="course.currentLesson">Lesson 8: State Management with Redux</p>
+                                
+                                <!-- Progress Bar -->
+                                <div class="flex items-center space-x-3">
+                                    <div class="flex-1 bg-slate-200 rounded-full h-2">
+                                        <div class="bg-primary rounded-full h-2" data-bind="course.progressPercent" style="width: 65%"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-500 font-medium" data-bind="course.progressText">65%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border-b border-slate-100 last:border-b-0">
+                        <div class="flex items-start space-x-4">
+                            <!-- Python programming course thumbnail -->
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1526379879527-8559ecfcaec0?ixlib=rb-4.0.3&w=120&h=80&fit=crop" 
+                                     alt="Python programming course thumbnail" 
+                                     class="w-20 h-14 rounded-lg object-cover">
+                                <div class="absolute inset-0 bg-black bg-opacity-40 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-play text-white text-sm"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-semibold text-slate-900 truncate">Python for Data Science</h3>
+                                <p class="text-sm text-slate-600 mb-2">Lesson 12: Machine Learning Basics</p>
+                                
+                                <div class="flex items-center space-x-3">
+                                    <div class="flex-1 bg-slate-200 rounded-full h-2">
+                                        <div class="bg-primary rounded-full h-2" style="width: 82%"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-500 font-medium">82%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Video Player Interface -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="aspect-video video-player relative">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <div class="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4 mx-auto">
+                                    <i class="fas fa-play text-3xl"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-2">Building Your First React Component</h3>
+                                <p class="text-white/80">Duration: 12:45</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Video Controls -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                            <div class="flex items-center justify-between text-white">
+                                <div class="flex items-center space-x-4">
+                                    <button class="hover:text-blue-300">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <span class="text-sm">3:42 / 12:45</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="hover:text-blue-300">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <button class="hover:text-blue-300">
+                                        <i class="fas fa-expand"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress bar -->
+                            <div class="w-full bg-white/20 rounded-full h-1 mt-3">
+                                <div class="bg-white rounded-full h-1" style="width: 30%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-slate-900 mb-2">Building Your First React Component</h3>
+                                <p class="text-slate-600 mb-4">Learn how to create reusable React components and understand the component lifecycle.</p>
+                                
+                                <div class="flex items-center space-x-4 text-sm text-slate-500">
+                                    <span><i class="fas fa-clock mr-1"></i>12:45</span>
+                                    <span><i class="fas fa-eye mr-1"></i>2.4k views</span>
+                                    <span><i class="fas fa-thumbs-up mr-1"></i>95% liked</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <button class="p-2 text-slate-600 hover:text-primary">
+                                    <i class="fas fa-bookmark"></i>
+                                </button>
+                                <button class="p-2 text-slate-600 hover:text-primary">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Quiz Section -->
+                <!-- @STATE: currentQuestion:number = 0, answers:array = [] -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-slate-900">Quick Knowledge Check</h2>
+                        <span class="text-sm text-slate-500">Question 2 of 5</span>
+                    </div>
+                    
+                    <!-- Progress indicator -->
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-8">
+                        <div class="bg-secondary rounded-full h-2" style="width: 40%"></div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-slate-900 mb-6">
+                            Which hook is used to manage state in functional React components?
+                        </h3>
+                        
+                        <!-- Quiz Options -->
+                        <div class="space-y-3">
+                            <label class="flex items-center p-4 border border-slate-200 rounded-lg hover:border-primary cursor-pointer transition-colors">
+                                <input type="radio" name="quiz-answer" value="A" class="text-primary focus:ring-primary">
+                                <span class="ml-3 text-slate-700">useEffect</span>
+                            </label>
+                            
+                            <label class="flex items-center p-4 border border-primary bg-blue-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="quiz-answer" value="B" checked class="text-primary focus:ring-primary">
+                                <span class="ml-3 text-slate-700 font-medium">useState</span>
+                            </label>
+                            
+                            <label class="flex items-center p-4 border border-slate-200 rounded-lg hover:border-primary cursor-pointer transition-colors">
+                                <input type="radio" name="quiz-answer" value="C" class="text-primary focus:ring-primary">
+                                <span class="ml-3 text-slate-700">useContext</span>
+                            </label>
+                            
+                            <label class="flex items-center p-4 border border-slate-200 rounded-lg hover:border-primary cursor-pointer transition-colors">
+                                <input type="radio" name="quiz-answer" value="D" class="text-primary focus:ring-primary">
+                                <span class="ml-3 text-slate-700">useReducer</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <button class="text-slate-500 font-medium hover:text-slate-700">
+                            <i class="fas fa-arrow-left mr-2"></i>Previous
+                        </button>
+                        
+                        <div class="flex items-center space-x-3">
+                            <span class="text-sm text-slate-500">Score: 85%</span>
+                            <button class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                                Next Question
+                                <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Recommendations -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-xl font-bold text-slate-900 mb-6">Recommended for You</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- @MAP: recommendedCourses.map(course => ( -->
+                        <div class="course-card border border-slate-200 rounded-lg overflow-hidden hover:shadow-lg transition-all">
+                            <!-- Modern JavaScript course image -->
+                            <img src="https://images.unsplash.com/photo-1579468118864-1b9ea3c0db4a?ixlib=rb-4.0.3&w=400&h=200&fit=crop" 
+                                 alt="Modern JavaScript development workspace" 
+                                 class="w-full h-32 object-cover">
+                            
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs text-primary font-medium bg-blue-100 px-2 py-1 rounded-full">JavaScript</span>
+                                    <div class="flex items-center text-xs text-slate-500">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        4.8 (2.1k)
+                                    </div>
+                                </div>
+                                
+                                <h3 class="font-semibold text-slate-900 mb-2 line-clamp-2">Modern JavaScript ES6+ Features</h3>
+                                <p class="text-sm text-slate-600 mb-3 line-clamp-2">Master the latest JavaScript features including arrow functions, destructuring, and async/await.</p>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-slate-500">
+                                        <i class="fas fa-clock mr-1"></i>8 hours
+                                    </span>
+                                    <span class="text-primary font-semibold">$49</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="course-card border border-slate-200 rounded-lg overflow-hidden hover:shadow-lg transition-all">
+                            <!-- Node.js backend development image -->
+                            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&w=400&h=200&fit=crop" 
+                                 alt="Node.js backend development setup" 
+                                 class="w-full h-32 object-cover">
+                            
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs text-green-600 font-medium bg-green-100 px-2 py-1 rounded-full">Node.js</span>
+                                    <div class="flex items-center text-xs text-slate-500">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        4.7 (1.8k)
+                                    </div>
+                                </div>
+                                
+                                <h3 class="font-semibold text-slate-900 mb-2 line-clamp-2">Complete Node.js Backend Development</h3>
+                                <p class="text-sm text-slate-600 mb-3 line-clamp-2">Build scalable server-side applications with Node.js, Express, and MongoDB.</p>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-slate-500">
+                                        <i class="fas fa-clock mr-1"></i>12 hours
+                                    </span>
+                                    <span class="text-primary font-semibold">$79</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Main Content Area -->
+
+            <!-- @COMPONENT: Sidebar [progress tracking, achievements] -->
+            <div class="space-y-6">
+                <!-- Learning Progress -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-6">Weekly Progress</h3>
+                    
+                    <div class="text-center mb-6">
+                        <div class="relative inline-block">
+                            <svg class="w-24 h-24 progress-ring">
+                                <circle cx="48" cy="48" r="40" stroke="#E2E8F0" stroke-width="8" fill="none"/>
+                                <circle cx="48" cy="48" r="40" stroke="#3B82F6" stroke-width="8" fill="none"
+                                        stroke-dasharray="251.2" stroke-dashoffset="75.36"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold text-slate-900">70%</span>
+                            </div>
+                        </div>
+                        <p class="text-slate-600 mt-2">28 hours this week</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-slate-600">Goal: 40 hours</span>
+                            <span class="text-slate-900 font-medium">28/40 hrs</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-slate-600">Daily average</span>
+                            <span class="text-slate-900 font-medium">4 hours</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-slate-600">Streak</span>
+                            <span class="text-secondary font-medium">15 days 🔥</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Achievements -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-6">Recent Achievements</h3>
+                    
+                    <div class="space-y-4">
+                        <!-- @MAP: recentAchievements.map(achievement => ( -->
+                        <div class="flex items-center space-x-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                                <i class="fas fa-trophy text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-slate-900">Course Master</h4>
+                                <p class="text-sm text-slate-600">Completed React Masterclass</p>
+                                <p class="text-xs text-slate-500">2 days ago</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                            <div class="w-10 h-10 bg-secondary rounded-full flex items-center justify-center">
+                                <i class="fas fa-medal text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-slate-900">Quiz Champion</h4>
+                                <p class="text-sm text-slate-600">Perfect score on 5 quizzes</p>
+                                <p class="text-xs text-slate-500">1 week ago</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-star text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-slate-900">Dedication Award</h4>
+                                <p class="text-sm text-slate-600">10-day learning streak</p>
+                                <p class="text-xs text-slate-500">2 weeks ago</p>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Certificate Preview -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Latest Certificate</h3>
+                    
+                    <div class="border-2 border-dashed border-slate-200 rounded-lg p-4 text-center">
+                        <!-- Certificate preview with formal design -->
+                        <div class="bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg p-4 mb-4">
+                            <div class="bg-white rounded border-2 border-slate-300 p-4">
+                                <div class="text-center">
+                                    <div class="w-8 h-8 bg-primary rounded-full mx-auto mb-2 flex items-center justify-center">
+                                        <i class="fas fa-certificate text-white text-sm"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-900 text-sm mb-1">Certificate of Completion</h4>
+                                    <p class="text-xs text-slate-600 mb-2">React Development Masterclass</p>
+                                    <p class="text-xs text-slate-500">Awarded to <span data-bind="user.name">Sarah Chen</span></p>
+                                    <p class="text-xs text-slate-400">December 2024</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button data-event="click:downloadCertificate" 
+                                class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Download PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Study Reminders -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Study Reminders</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                    <i class="fas fa-clock text-white text-xs"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-900 text-sm">Daily Study Time</p>
+                                    <p class="text-xs text-slate-600">4:00 PM today</p>
+                                </div>
+                            </div>
+                            <button class="text-primary hover:text-blue-600">
+                                <i class="fas fa-bell text-sm"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+                                    <i class="fas fa-tasks text-white text-xs"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-900 text-sm">Quiz Practice</p>
+                                    <p class="text-xs text-slate-600">Tomorrow 6:00 PM</p>
+                                </div>
+                            </div>
+                            <button class="text-secondary hover:text-green-600">
+                                <i class="fas fa-bell text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-4 text-primary text-sm font-medium hover:text-blue-600">
+                        <i class="fas fa-plus mr-2"></i>Add New Reminder
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Sidebar -->
+        </div>
+    </div>
+
+    <!-- @FUNCTIONALITY: Video player should implement HTML5 video with progress saving to localStorage -->
+    <!-- @FUNCTIONALITY: Quiz system should validate answers and track scoring -->
+    <!-- @FUNCTIONALITY: Certificate generation should create PDF using jsPDF or similar library -->
+    <!-- TODO: Implement authentication with secure token management -->
+    <!-- TODO: Implement video streaming with progress tracking API calls -->
+    <!-- TODO: Implement quiz scoring and result persistence -->
+
+    <script>
+        // TODO: Implement business logic, API calls, or state management
+        (function() {
+            // Scope JavaScript within IIFE to avoid global pollution
+            
+            // Mock progress tracking
+            const progressBars = document.querySelectorAll('[data-bind="course.progressPercent"]');
+            // TODO: Replace with actual progress data from API
+            
+            // Mock quiz functionality
+            const quizOptions = document.querySelectorAll('input[name="quiz-answer"]');
+            quizOptions.forEach(option => {
+                option.addEventListener('change', function() {
+                    // TODO: Implement answer validation and progress tracking
+                    console.log('Answer selected:', this.value);
+                });
+            });
+            
+            // Mock certificate download
+            const downloadBtn = document.querySelector('[data-event="click:downloadCertificate"]');
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', function() {
+                    // TODO: Implement PDF certificate generation
+                    console.log('Certificate download requested');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
